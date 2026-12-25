@@ -1,7 +1,9 @@
 # Healthcare Project — Declarative Automation Bundle
 # Deploys the project source tree (src/) and resources (resources/jobs, resources/pipelines)
 # to workspace targets. dev: personal development target (default). prod: production-style
-# target used for deployment practice within this workspace.
+# target used for deployment practice within this workspace. prod_remote: placeholder target
+# for deploying the same production layout to ANOTHER Databricks workspace — fill in the
+# placeholders noted below before first use.
 
 bundle:
   name: healthcare_project
@@ -21,6 +23,13 @@ variables:
     description: SQL warehouse for future dashboard / query resources
     lookup:
       warehouse: Serverless Starter Warehouse
+  # PLACEHOLDER (documentation-only) for the OTHER Databricks workspace URL.
+  # The CLI resolves auth BEFORE variable substitution, so workspace.host cannot use
+  # ${var...} — the remote workspace is selected with DATABRICKS_HOST/DATABRICKS_TOKEN
+  # environment variables at deploy time instead (see the prod_remote target).
+  remote_host:
+    description: Docs-only placeholder for the OTHER workspace URL (e.g. https://adb-1234567890.12.azuredatabricks.net); the actual value is passed via DATABRICKS_HOST when deploying prod_remote. Keep the default as is.
+    default: https://placeholder.invalid
 
 targets:
   dev:
@@ -36,6 +45,30 @@ targets:
       root_path: /Shared/healthcare-prod/healthcare_project
     permissions:
       - group_name: users
+        level: CAN_MANAGE
+    variables:
+      catalog: workspace
+      schema: default
+
+  # PLACEHOLDER TARGET — deploy the prod layout to a different Databricks workspace.
+  # How to use (fill in both placeholders in your shell first):
+  #   export DATABRICKS_HOST="https://<remote-workspace-url>"
+  #   export DATABRICKS_TOKEN="<PAT or token valid for THAT workspace>"
+  #   ./src/scripts/deploy.sh prod_remote
+  # This target deliberately sets NO workspace.host: when a target omits host, the CLI
+  # authenticates to whatever DATABRICKS_HOST points at — so the same target deploys to
+  # any workspace by changing the env vars. Never set host here with ${var...} (auth
+  # resolves before substitution and breaks).
+  # Also adjust root_path below for the landing zone in the other workspace, and the
+  # permissions group names if they differ there.
+  # Note: the warehouse_id lookup resolves by name in the target workspace — create a
+  # warehouse with the same name there, or override with --var on deploy.
+  prod_remote:
+    mode: production
+    workspace:
+      root_path: /Shared/healthcare-prod/healthcare_project   # PLACEHOLDER: landing zone in the other workspace
+    permissions:
+      - group_name: users   # PLACEHOLDER: adjust if the remote workspace uses different group names
         level: CAN_MANAGE
     variables:
       catalog: workspace
