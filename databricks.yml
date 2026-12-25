@@ -1,13 +1,14 @@
 # Healthcare Project — Declarative Automation Bundle
-# Deploys the project source tree (and, later, jobs and pipelines) to workspace targets.
-# dev: personal development target (default). prod: production-style target used for
-# deployment practice within this workspace.
+# Deploys the project source tree (src/) and resources (resources/jobs, resources/pipelines)
+# to workspace targets. dev: personal development target (default). prod: production-style
+# target used for deployment practice within this workspace.
 
 bundle:
   name: healthcare_project
 
 include:
-  - resources/*.yml
+  - resources/jobs/*.yml
+  - resources/pipelines/*.yml
 
 variables:
   catalog:

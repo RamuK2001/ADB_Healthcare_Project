@@ -1,0 +1,39 @@
+# Extraction increment-cycle job: chains the five source notebooks in the validated run order
+# (FHIR fetch -> RDS generator -> PostgreSQL extractor -> S3 generator -> S3 extractor).
+# fetch_fhir runs first: the RDS generator seeds patients from newly landed FHIR subjects.
+# Run manually; no schedule by default — each run creates new source rows and lands new batches.
+
+resources:
+  jobs:
+    healthcare_extraction_cycle:
+      name: Healthcare Extraction Cycle
+      description: Fetches new FHIR observations, generates an increment in the RDS and S3 sources (seeding patients from new FHIR subjects), and lands everything into the dev_healthcare_uc volume (archive-preserving, increment-only).
+
+      tasks:
+        - task_key: fetch_fhir
+          notebook_task:
+            notebook_path: ../../src/notebooks/source-data/Fetch FHIR Observations from Public API.py
+
+        - task_key: generate_rds
+          depends_on:
+            - task_key: fetch_fhir
+          notebook_task:
+            notebook_path: ../../src/notebooks/source-data/Generate Synthetic AWS RDS Source Data.py
+
+        - task_key: extract_postgres
+          depends_on:
+            - task_key: generate_rds
+          notebook_task:
+            notebook_path: ../../src/notebooks/extraction/Extract PostgreSQL Source to Landing Volume.py
+
+        - task_key: generate_s3
+          depends_on:
+            - task_key: extract_postgres
+          notebook_task:
+            notebook_path: ../../src/notebooks/source-data/Generate Synthetic AWS Source Data and Upload to S3.py
+
+        - task_key: extract_s3
+          depends_on:
+            - task_key: generate_s3
+          notebook_task:
+            notebook_path: ../../src/notebooks/extraction/Extract AWS S3 Source to Landing Volume.py

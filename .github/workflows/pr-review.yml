@@ -40,7 +40,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           python -m pip install --quiet requests
-          python scripts/summarize_pr.py
+          python src/scripts/summarize_pr.py
 
       - name: Post summary comment
         env:
