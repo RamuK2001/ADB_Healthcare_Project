@@ -1,0 +1,38 @@
+# Healthcare Project — Declarative Automation Bundle
+# Deploys the project source tree (and, later, jobs and pipelines) to workspace targets.
+# dev: personal development target (default). prod: production-style target used for
+# deployment practice within this workspace.
+
+bundle:
+  name: healthcare_project
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog for deployed resources
+    default: workspace
+  schema:
+    description: Schema for deployed resources
+    default: default
+  warehouse_id:
+    description: SQL warehouse for future dashboard / query resources
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog: workspace
+      schema: default
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Shared/healthcare-prod/healthcare_project
+    variables:
+      catalog: workspace
+      schema: default
