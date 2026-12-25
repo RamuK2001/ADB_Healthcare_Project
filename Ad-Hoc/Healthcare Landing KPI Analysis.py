@@ -3,6 +3,8 @@
 # MAGIC # Healthcare Landing KPI Analysis
 # MAGIC
 # MAGIC Builds temp views over the full landed history (archive + landing) of the healthcare sources in the `dev_healthcare_uc` volume — patients, practitioners, appointments, patient_visits (PostgreSQL), departments, claims, payments (AWS S3) and FHIR observations — then runs six SQL KPI queries. The final section triggers an incremental refresh (synthetic generators + extractions) so the same KPIs can be re-tested against the latest data.
+# MAGIC
+# MAGIC **Source control:** this notebook lives in the `ADB_Healthcare_Project` GitHub repo and is deployed to workspace targets by the `healthcare_project` DAB (dev target: source-linked to the Git folder; prod target: copies under `/Shared/healthcare-prod`).
 
 # COMMAND ----------
 
