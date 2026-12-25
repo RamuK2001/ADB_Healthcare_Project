@@ -15,8 +15,8 @@
 
 # DBTITLE 1,Install psycopg
 # MAGIC %pip install psycopg==3.3.10 psycopg-binary==3.3.10
-# MAGIC # (unquoted, pinned requirements: the serverless job environment pre-installer
-# MAGIC #  rejects quoted requirements like "psycopg[binary]" with ERROR_INVALID_REQUIREMENT)
+# MAGIC # unquoted, pinned requirements: the serverless job environment pre-installer
+# MAGIC # rejects quoted requirements like "psycopg[binary]" with ERROR_INVALID_REQUIREMENT
 
 # COMMAND ----------
 
