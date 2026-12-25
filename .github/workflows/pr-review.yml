@@ -1,12 +1,16 @@
 name: PR Review Summary
 
-# Runs the Databricks-powered PR review agent: when a PR is opened against main,
-# it summarizes the diff with a Databricks AI Gateway model service and posts
-# the summary as a PR comment.
+# Runs the Databricks-powered PR review agent: summarizes the diff with a
+# Databricks AI Gateway model service and posts the summary as a PR comment.
+# Triggers: opened, reopened (closed-then-reopened), synchronize (new pushes,
+# e.g. after resolving merge conflicts), and ready_for_review (draft -> ready).
+# The PR head SHA is checked out explicitly: the default merge ref
+# (refs/pull/N/merge) does not exist while a PR has unresolved conflicts,
+# which previously made checkout fail and the summary never generate.
 
 on:
   pull_request:
-    types: [opened]
+    types: [opened, reopened, synchronize, ready_for_review]
     branches: [main]
 
 permissions:
@@ -21,8 +25,10 @@ jobs:
   summarize:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out PR head (merge ref may not exist while conflicts are unresolved)
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Fetch PR diff
         env:
@@ -42,8 +48,9 @@ jobs:
           python -m pip install --quiet requests
           python src/scripts/summarize_pr.py
 
-      - name: Post summary comment
+      - name: Post summary comment (update the existing bot comment on re-runs)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file summary.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file summary.md --edit-last \
+            || gh pr comment "${{ github.event.pull_request.number }}" --body-file summary.md
