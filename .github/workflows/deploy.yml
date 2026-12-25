@@ -1,0 +1,49 @@
+# Deploys the healthcare_project bundle's prod target on every merge to main
+# (any push to main), and on manual dispatch (Actions tab > Run workflow).
+#
+# ONE-TIME SETUP: add the repo Actions secret below (Settings > Secrets and
+# variables > Actions > New repository secret):
+#   Name:  DATABRICKS_TOKEN
+#   Value: a Databricks PAT (or service-principal token) with rights to manage the
+#          job and write to /Shared/healthcare-prod in THIS workspace
+# (DATABRICKS_HOST is not secret — it is set in env below.)
+
+name: Deploy prod
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# One prod deploy at a time; queue rather than cancel a deploy already in flight.
+concurrency:
+  group: prod-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DATABRICKS_HOST: https://dbc-14ff5da0-198c.cloud.databricks.com
+
+jobs:
+  deploy-prod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Databricks CLI
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/databricks/cli/v0.243.0/install.sh | sh
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Validate bundle (prod)
+        run: databricks bundle validate --strict --target prod
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+      - name: Deploy bundle (prod)
+        run: databricks bundle deploy --target prod
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
