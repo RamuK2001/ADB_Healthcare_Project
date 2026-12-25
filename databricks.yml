@@ -33,6 +33,9 @@ targets:
     mode: production
     workspace:
       root_path: /Shared/healthcare-prod/healthcare_project
+    permissions:
+      - group_name: users
+        level: CAN_MANAGE
     variables:
       catalog: workspace
       schema: default
