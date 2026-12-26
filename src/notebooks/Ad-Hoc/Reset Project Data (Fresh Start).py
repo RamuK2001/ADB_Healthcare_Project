@@ -94,3 +94,4 @@ for area in ["landing", "archive"]:
     assert not remaining, f"{area} still contains: {[f.path for f in remaining]}"
     print(f"{area}: empty")
 print("Volume reset complete. Fresh start ready.")
+print("done")

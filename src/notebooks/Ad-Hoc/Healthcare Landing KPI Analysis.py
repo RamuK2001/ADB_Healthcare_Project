@@ -12,7 +12,7 @@
 # Build temp views over the FULL landed history (archive + landing) of every healthcare
 # source dataset in the dev_healthcare_uc volume, with proper types for SQL analytics.
 # Each landing folder holds only the latest increment batch, so the union with archive
-# gives the complete dataset for joins (same pattern the extraction notebooks verify with).
+# gives the complete dataset for joins - same pattern the extraction notebooks verify with.
 import json
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, StringType, StructField, StructType
