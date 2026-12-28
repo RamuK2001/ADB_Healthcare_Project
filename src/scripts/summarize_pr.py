@@ -2,6 +2,8 @@
 
 Runs in the PR Review Summary GitHub Actions workflow (.github/workflows/pr-review.yml)
 on pull_request events targeting main. Reads pr.diff (written by the workflow),
+loads the project coding standards from skills/databricks-pyspark-best-practices/SKILL.md
+(the Databricks PySpark best-practices skill) and injects them into the reviewer prompt,
 calls system.ai.gpt-oss-120b via the /ai-gateway/mlflow/v1 Chat Completions route,
 and writes summary.md, which the workflow posts as a PR comment.
 
@@ -15,6 +17,20 @@ import requests
 
 MODEL = "system.ai.gpt-oss-120b"
 MAX_DIFF_CHARS = 50000
+SKILL_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..",
+    "..",
+    "skills",
+    "databricks-pyspark-best-practices",
+    "SKILL.md",
+)
+
+
+def load_skill() -> str:
+    """Return the Databricks PySpark best-practices skill the review is judged against."""
+    with open(SKILL_FILE, "r", encoding="utf-8") as f:
+        return f.read().strip()
 
 
 def main() -> int:
@@ -48,12 +64,18 @@ def main() -> int:
                 {
                     "role": "system",
                     "content": (
-                        "You are a senior code reviewer. Given a pull request title, "
-                        "description, and diff, write a concise review summary: what the PR "
-                        "does, the key changes by area, and 1-5 specific things a reviewer "
-                        "should focus on (bugs, security, naming, missed cases). "
-                        "Use at most 8 short bullet points, then a one-line risk assessment. "
-                        "Plain markdown, no heading larger than ###."
+                        "You are a senior code reviewer for a Databricks healthcare data "
+                        "project. Judge every PySpark, Python, SQL, and YAML change against "
+                        "the project coding standards below.\n\n"
+                        "<standards>\n" + load_skill() + "\n</standards>\n\n"
+                        "Given a pull request title, description, and diff, write a concise "
+                        "review summary: what the PR does, the key changes by area, and "
+                        "1-5 specific things a reviewer should focus on (bugs, security, "
+                        "naming, missed cases). Where the diff touches code, apply the "
+                        "review rubric in the standards and report violations as findings "
+                        "citing the rule number, with a suggested fix. Use at most 8 short "
+                        "bullet points, then a one-line risk assessment. Plain markdown, "
+                        "no heading larger than ###."
                     ),
                 },
                 {

@@ -1,0 +1,47 @@
+# Deploys the healthcare_project bundle's dev target on every push to dev
+# (both PR merges into dev and direct commits) and on manual dispatch
+# (Actions tab > Run workflow).
+#
+# The dev target is mode: development — it deploys source-linked into the
+# personal folder of the authenticating user. It reuses the same
+# DATABRICKS_TOKEN repository Actions secret as the prod deploy workflow,
+# so CI deploys as the same user and the dev bundle stays in that user's
+# personal folder (/Users/<user>/.bundle/healthcare_project/dev).
+
+name: Deploy dev
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch: {}
+
+# One dev deploy at a time; queue rather than cancel a deploy already in flight.
+concurrency:
+  group: dev-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DATABRICKS_HOST: https://dbc-14ff5da0-198c.cloud.databricks.com
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Validate bundle (dev)
+        run: databricks bundle validate --strict --target dev
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+      - name: Deploy bundle (dev)
+        run: databricks bundle deploy --target dev
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}

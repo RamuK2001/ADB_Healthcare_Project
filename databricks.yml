@@ -28,7 +28,7 @@ targets:
     default: true
     mode: development
     variables:
-      catalog: workspace
+      catalog: healthcare_dev
       schema: default
 
   prod:
@@ -47,5 +47,5 @@ targets:
       - group_name: users   # adjust if a remote workspace uses different group names
         level: CAN_MANAGE
     variables:
-      catalog: workspace
+      catalog: healthcare_prod
       schema: default
