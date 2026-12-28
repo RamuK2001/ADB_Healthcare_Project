@@ -2,6 +2,9 @@ name: PR Review Summary
 
 # Runs the Databricks-powered PR review agent: summarizes the diff with a
 # Databricks AI Gateway model service and posts the summary as a PR comment.
+# The reviewer prompt includes the project's PySpark best-practices skill
+# (skills/databricks-pyspark-best-practices/SKILL.md), read by summarize_pr.py,
+# so reviews are judged against the project coding standards.
 # Triggers: opened, reopened (closed-then-reopened), synchronize (new pushes,
 # e.g. after resolving merge conflicts), and ready_for_review (draft -> ready).
 # The PR head SHA is checked out explicitly: the default merge ref
@@ -11,7 +14,7 @@ name: PR Review Summary
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
