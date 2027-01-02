@@ -3,7 +3,7 @@
 # MAGIC %md
 # MAGIC # Fetch FHIR Observations from Public API
 # MAGIC
-# MAGIC Fetch Observation resources from the public HAPI FHIR R4 test server's general feed (paginated, up to `MAX_PAGES` pages of 100), keep only observations whose ids are not already in the landed history, and land them as a timestamped `observations_batch_*.json` in `landing/fhirrestapi/observations/` — moving the previous batch to `archive/fhirrestapi/observations/` so landing holds exactly one batch per dataset, the same landing/archive semantics as the PostgreSQL and S3 extractions (empty increments are skipped). The full history (archive + landing, deduplicated by observation id) is the observations dataset, and its distinct subject ids are exactly what "Generate Synthetic AWS RDS Source Data" seeds as warehouse patients (patient_id == subject id) — so observations join patients naturally on patient_id.
+# MAGIC Fetch Observation resources from the public SMART Health IT FHIR R4 server's general feed (paginated, up to `MAX_PAGES` pages of 100), keep only observations whose ids are not already in the landed history, and land them as a timestamped `observations_batch_*.json` in `landing/fhirrestapi/observations/` — moving the previous batch to `archive/fhirrestapi/observations/` so landing holds exactly one batch per dataset, the same landing/archive semantics as the PostgreSQL and S3 extractions (empty increments are skipped). The full history (archive + landing, deduplicated by observation id) is the observations dataset, and its distinct subject ids are exactly what "Generate Synthetic AWS RDS Source Data" seeds as warehouse patients (patient_id == subject id) — so observations join patients naturally on patient_id.
 
 # COMMAND ----------
 
@@ -21,7 +21,7 @@ from urllib.parse import urljoin
 from datetime import datetime, timezone
 import requests
 
-BASE_URL = "https://hapi.fhir.org/baseR4/Observation"
+BASE_URL = "https://r4.smarthealthit.org/Observation"
 MAX_PAGES = 30  # pages of 100 observations fetched per run (30 x 100 = 3,000 max)
 
 VOLUME_BASE = "/Volumes/workspace/default/dev_healthcare_uc"
