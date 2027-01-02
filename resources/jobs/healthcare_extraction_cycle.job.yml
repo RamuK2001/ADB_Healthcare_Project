@@ -7,7 +7,7 @@ resources:
   jobs:
     healthcare_extraction_cycle:
       name: Healthcare Extraction Cycle
-      description: Fetches new FHIR observations, generates an increment in the RDS and S3 sources (seeding patients from new FHIR subjects), and lands everything into the dev_healthcare_uc volume (archive-preserving, increment-only).
+      description: Fetches new FHIR observations, generates an increment in the RDS and S3 sources (seeding patients from new FHIR subjects), and lands everything into the dev_healthcare_uc volume (archive-preserving, increment-only). Deployed automatically to this workspace by the Deploy dev GitHub Actions workflow on every push to the dev branch.
 
       tasks:
         - task_key: fetch_fhir
