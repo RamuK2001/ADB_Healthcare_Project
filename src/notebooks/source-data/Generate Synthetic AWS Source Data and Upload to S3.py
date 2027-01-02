@@ -160,7 +160,7 @@ shuffled_visits = unclaimed_visits[:]
 random.shuffle(shuffled_visits)
 claims = []
 for i, v in enumerate(shuffled_visits, start=1):
-    visit_start = datetime.strptime(v["visit_start"], "%Y-%m-%d %H:%M:%S+00:00").replace(tzinfo=timezone.utc)
+    visit_start = datetime.fromisoformat(v["visit_start"]).replace(tzinfo=timezone.utc)
     submitted = min(visit_start + timedelta(days=random.uniform(1, 14)), NOW)
     updated = min(submitted + timedelta(days=random.uniform(0, 30)), NOW)
     claims.append({
