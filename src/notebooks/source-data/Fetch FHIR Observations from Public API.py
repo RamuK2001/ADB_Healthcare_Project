@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Fetch FHIR Observations from Public API
 # MAGIC %md
 # MAGIC # Fetch FHIR Observations from Public API
@@ -145,12 +149,12 @@ for observation in stored_observations:
         observation["subject"]["reference"].split("/")[-1],
         observation.get("encounter", {}).get("reference", "").split("/")[-1] or None,
         observation.get("performer", [{}])[0].get("reference", "").split("/")[-1] or None,
-        observation["code"]["coding"][0]["code"],
-        observation["code"]["coding"][0]["display"],
+        observation.get("code", {}).get("coding", [{}])[0].get("code") or observation.get("code", {}).get("text"),
+        observation.get("code", {}).get("coding", [{}])[0].get("display") or observation.get("code", {}).get("text"),
         Decimal(str(value_numeric)) if value_numeric is not None else None,
         observation.get("valueString"),
         observation.get("valueQuantity", {}).get("unit"),
-        observation["effectiveDateTime"],
+        observation.get("effectiveDateTime") or observation.get("effectivePeriod", {}).get("start"),
         observation["status"],
     ))
 
